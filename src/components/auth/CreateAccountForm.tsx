@@ -7,6 +7,7 @@ import { z } from 'zod';
 import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { Input } from '@/components/Input';
+import { InputPassword } from '@/components/InputPassword';
 import { PasswordChecklist } from '@/components/auth/PasswordChecklist';
 import { useAuth } from '@/hooks/AuthProvider';
 
@@ -136,14 +137,13 @@ export function CreateAccountForm({ onGoToLogin, onRegistered }: CreateAccountFo
             control={control}
             name="password"
             render={({ field: { value, onChange, onBlur } }) => (
-              <Input
+              <InputPassword
                 label="Contraseña"
                 value={value}
                 onChangeText={onChange}
                 onBlur={onBlur}
                 status={passwordStatus}
                 placeholder="Mínimo 8 caracteres"
-                secureTextEntry
                 autoCapitalize="none"
                 autoComplete="new-password"
                 textContentType="newPassword"
@@ -158,7 +158,7 @@ export function CreateAccountForm({ onGoToLogin, onRegistered }: CreateAccountFo
           control={control}
           name="confirmPassword"
           render={({ field: { value, onChange, onBlur } }) => (
-            <Input
+            <InputPassword
               label="Repite la contraseña"
               value={value}
               onChangeText={onChange}
@@ -166,7 +166,6 @@ export function CreateAccountForm({ onGoToLogin, onRegistered }: CreateAccountFo
               error={errors.confirmPassword?.message}
               status={confirmPasswordStatus}
               placeholder="Repite tu contraseña"
-              secureTextEntry
               autoCapitalize="none"
               autoComplete="new-password"
               textContentType="newPassword"

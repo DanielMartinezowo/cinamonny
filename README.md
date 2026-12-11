@@ -81,6 +81,26 @@ Reglas clave: las rutas solo renderizan pantallas, los componentes tienen una so
 - Configura la **Site URL** (Auth → URL Configuration) con una página alcanzable desde el dispositivo; `localhost` solo funciona en el simulador. El enlace del correo verifica la cuenta en Supabase y luego redirige ahí.
 - Las tablas `categories`, `transactions` y `budgets` tienen RLS activo: cada usuario solo ve sus filas.
 
+## Base de datos
+
+El esquema vive versionado en **`supabase/migrations/`** (tablas, índices, RLS, el trigger de categorías por defecto y las claves semánticas de iconos). Antes solo existía en el dashboard.
+
+```bash
+supabase/migrations/
+  0001_init_schema.sql
+  0002_indexes.sql
+  0003_row_level_security.sql
+  0004_default_categories_trigger.sql
+  0005_semantic_icon_keys.sql
+```
+
+- Los scripts son idempotentes y se aplican en orden desde el SQL Editor o con `npx supabase db push`.
+- Para cambiar el esquema, agrega una migración nueva; no edites las ya aplicadas.
+- Después de un cambio, regenera `src/types/database.ts` con `npx supabase gen types`.
+- Los usuarios viven en `auth.users`; no existe una tabla `public.users`. `public.profiles` queda para la Etapa 2.
+
+Detalles en **[`supabase/README.md`](supabase/README.md)**.
+
 ## Comandos
 
 ```bash

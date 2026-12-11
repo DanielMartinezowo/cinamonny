@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Pressable, Text, TextInput, View, type TextInputProps } from 'react-native';
+import type { ReactNode } from 'react';
+import { Text, TextInput, View, type TextInputProps } from 'react-native';
 
 import { useAppPalette } from '@/lib/theme';
 
@@ -12,6 +12,8 @@ type InputProps = TextInputProps & {
   status?: InputStatus;
   /** Texto de apoyo debajo del campo; desaparece si hay error. */
   hint?: string;
+  /** Elemento opcional dentro del borde, a la derecha del campo (p. ej. un botón). */
+  rightAccessory?: ReactNode;
 };
 
 const borderByStatus: Record<InputStatus, string> = {
@@ -22,19 +24,19 @@ const borderByStatus: Record<InputStatus, string> = {
 
 /**
  * Único campo de texto de la app (ver contrato de UI).
- * Si es de contraseña, incluye el botón Ver/Ocultar sin iconos.
+ * Genérico: no conoce contraseñas ni botones; para eso existe `InputPassword`
+ * o el slot `rightAccessory`.
  */
 export function Input({
   label,
   error,
   status = 'default',
   hint,
-  secureTextEntry,
+  rightAccessory,
   className,
   ...inputProps
 }: InputProps) {
   const palette = useAppPalette();
-  const [isHidden, setIsHidden] = useState(true);
   const visualStatus: InputStatus = error ? 'invalid' : status;
 
   return (
@@ -48,26 +50,13 @@ export function Input({
       >
         <TextInput
           placeholderTextColor={palette.outline}
-          secureTextEntry={secureTextEntry ? isHidden : false}
           className={`flex-1 py-3 font-capriola text-body text-on-surface dark:text-on-surface-dk ${
             className ?? ''
           }`}
           {...inputProps}
         />
 
-        {secureTextEntry ? (
-          <Pressable
-            onPress={() => setIsHidden((hidden) => !hidden)}
-            accessibilityRole="button"
-            accessibilityLabel={isHidden ? 'Mostrar contraseña' : 'Ocultar contraseña'}
-            hitSlop={8}
-            className="py-2 pl-3"
-          >
-            <Text className="font-capriola text-label-md text-primary dark:text-primary-dk">
-              {isHidden ? 'Ver' : 'Ocultar'}
-            </Text>
-          </Pressable>
-        ) : null}
+        {rightAccessory}
       </View>
 
       {error ? (

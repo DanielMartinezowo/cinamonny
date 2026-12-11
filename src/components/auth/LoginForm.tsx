@@ -7,6 +7,7 @@ import { z } from 'zod';
 import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { Input } from '@/components/Input';
+import { InputPassword } from '@/components/InputPassword';
 import { useAuth } from '@/hooks/AuthProvider';
 
 const loginSchema = z.object({
@@ -95,7 +96,7 @@ export function LoginForm({ onGoToCreateAccount }: LoginFormProps) {
           control={control}
           name="password"
           render={({ field: { value, onChange, onBlur } }) => (
-            <Input
+            <InputPassword
               label="Contraseña"
               value={value}
               onChangeText={onChange}
@@ -103,7 +104,6 @@ export function LoginForm({ onGoToCreateAccount }: LoginFormProps) {
               error={errors.password?.message}
               status={passwordStatus}
               placeholder="Tu contraseña"
-              secureTextEntry
               autoCapitalize="none"
               autoComplete="current-password"
               textContentType="password"

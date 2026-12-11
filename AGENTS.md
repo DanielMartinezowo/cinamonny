@@ -71,10 +71,10 @@ Reglas para no convertir los componentes en navajas suizas:
 1. **Una responsabilidad por componente.** Un componente hace una sola cosa (formulario, tarjeta, modal, animación). Si necesita dos, se compone en la pantalla.
 2. **Solo las pantallas son de pantalla completa.** `src/screens/` orquesta el layout y los datos; `src/components/` no conoce rutas ni navegación.
 3. **Rutas delgadas.** `src/app/` solo importa y renderiza la pantalla.
-4. **Primitivas únicas:** `Input` es el único campo de texto, `Button` el único botón y `Card` la única tarjeta. No se duplican estilos de input/botón en las pantallas.
+4. **Primitivas únicas:** `Input` es el único campo de texto (con `rightAccessory` como slot para lo que va dentro del borde), `Button` el único botón y `Card` la única tarjeta. Las variantes se componen encima (`InputPassword`); no se duplican estilos de input/botón en las pantallas.
 5. **Todo sale de los tokens Cinnamony** (`tailwind.config.js`); nada de colores sueltos salvo casos justificados.
-6. **Sin iconos hasta elegir librería** (decisión pendiente). Las acciones se resuelven con texto.
-7. **Contraseñas:** el `Input` con `secureTextEntry` incluye siempre el botón **Ver/Ocultar** (sin icono).
+6. **Iconos:** `Icon` (`src/components/Icon.tsx`) es la primitiva única. Las pantallas usan claves semánticas (`food`, `transport`, `eye`, `plus`…), nunca nombres de librería ni `react-native-svg`. Los paths viven en `src/components/icons/paths.ts` (adaptados de Lucide, ISC); cambiar de set o de estilo se hace **solo** ahí. Un icono decorativo no lleva `accessibilityLabel`; si comunica algo, se le pasa.
+7. **Contraseñas:** `InputPassword` (`src/components/InputPassword.tsx`) compone `Input` con el botón **Ver/Ocultar** (`eye`/`eye-off`, `Button variant="icon"`). Los formularios de auth usan `InputPassword` para contraseñas y `Input` para el resto; no se replica el toggle ni el borde del campo.
 8. **Validación en vivo:** los formularios usan `mode: 'onChange'`; `Input` acepta `status` (`default` | `valid` | `invalid`) y `hint`, y el botón de envío queda `disabled` hasta que `formState.isValid` sea `true`.
 9. **Teclado:** toda pantalla con formularios usa `KeyboardAvoidingView` con `behavior="padding"` en **ambas** plataformas (Android edge-to-edge ya no redimensiona la ventana) + `ScrollView` con `flex-1` y `keyboardShouldPersistTaps`; el campo enfocado nunca debe quedar tapado.
 10. **Accesibilidad:** `accessibilityRole`, `accessibilityLabel` y estados seleccionados en controles interactivos.
@@ -101,13 +101,16 @@ Reglas para no convertir los componentes en navajas suizas:
 src/
   app/                Rutas delgadas de Expo Router (login.tsx, (app)/...)
   screens/            Pantallas reales (Login, Resumen, Nuevo)
-  components/         Componentes reutilizables
+  components/         Componentes reutilizables (Button, Card, Input, InputPassword, Icon)
+  components/icons/   Paths de los iconos (único punto de cambio de estilo)
   hooks/              Hooks de TanStack Query y auth
   core/ports/         Interfaces puras (puertos)
   services/           Adaptador Supabase (implementa los puertos)
   config/             Ensambla los servicios (sin DI complejo)
   lib/                Cliente de Supabase y utilidades
   types/              Tipos de TypeScript (database.ts)
+supabase/
+  migrations/         Esquema SQL versionado (tablas, índices, RLS, trigger, iconos)
 global.css            Directivas de Tailwind (importado en src/app/_layout.tsx)
 ```
 
@@ -142,11 +145,14 @@ Esquema `public` (ver `src/types/database.ts`):
 
 Reglas de seguridad:
 
+- El esquema SQL vive versionado en **`supabase/migrations/`** (`0001`–`0004`): tablas, índices, RLS y trigger. Es la fuente de verdad; el dashboard solo ejecuta lo que hay aquí.
+- Para cambiar el esquema, agrega una migración nueva numerada; no edites las ya aplicadas. Los scripts son idempotentes.
 - RLS está activo en las tres tablas; cada usuario solo ve y modifica sus filas. No desactives RLS.
 - En la app solo se usan variables `EXPO_PUBLIC_*` (URL y publishable/anon key). **Nunca** pongas la `service_role`/secret key en el cliente.
 - `user_id` tiene `default auth.uid()`: normalmente no lo envíes desde el cliente.
 - Las políticas de `transactions` y `budgets` validan que `category_id` pertenezca al usuario.
 - La sesión se guarda con `import 'expo-sqlite/localStorage/install'` y `storage: localStorage` en `src/lib/supabase.ts`. No cambies el storage a AsyncStorage.
+- Los usuarios viven en `auth.users`: no hay tabla `public.users`. `public.profiles` (nombre, avatar, moneda, preferencias) queda para la Etapa 2.
 
 Variables de entorno: usa **`.env.example`** como plantilla y crea `.env.local` (ignorado por git) con `EXPO_PUBLIC_SUPABASE_URL` y `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (o `EXPO_PUBLIC_SUPABASE_ANON_KEY`).
 
@@ -157,7 +163,7 @@ Variables de entorno: usa **`.env.example`** como plantilla y crea `.env.local` 
 - Estilos: NativeWind (`className`). Evita `StyleSheet` salvo casos que Tailwind no cubra.
 - Datos remotos: TanStack Query; invalida las queries del mes después de crear/editar un movimiento.
 - Formularios: zod schema + `zodResolver`, con mensajes en español.
-- Iconos: nombres de Ionicons (coinciden con el default `'pricetag-outline'` de la tabla `categories`).
+- Iconos: claves semánticas (`food`, `transport`, `tag`…) en `categories.icon`; se renderizan con `<Icon name={...} />`. No se guardan nombres de fuente ni de librería.
 - Textos de UI en español.
 - Tipos de la base de datos: si cambia el SQL, actualiza `src/types/database.ts` o regénéralo con `npx supabase gen types typescript --remote="<ref>" --schema public > src/types/database.ts`. Ojo: el generador tipa `type` como `string`; conserva la unión `'income' | 'expense'` de `TransactionType`.
 
