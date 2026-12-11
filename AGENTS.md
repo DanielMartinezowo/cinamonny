@@ -46,7 +46,7 @@ El avance por fases está en **`PLAN.md`** (versión corregida del plan original
 Regla de dependencia: `src/core/` es TypeScript puro y **no** importa React Native ni Supabase. Los bordes se conectan así:
 
 - **`src/core/ports/`** — puertos: interfaces puras (`AuthPort`, `TransactionRepository`, `CategoryRepository`). Qué necesita la app, sin saber cómo se implementa.
-- **`src/services/`** — adaptador *driven*: implementación real contra Supabase.
+- **`src/services/`** — adaptador *driven*: implementación real contra Supabase. Los errores de Supabase se traducen a mensajes en español en `src/services/authErrors.ts`; los adaptadores no contienen textos de UI.
 - **`src/hooks/`** — adaptador *driving*: TanStack Query + auth; llama a los servicios.
 - **`src/screens/`** — UI. `src/app/` solo renderiza estas pantallas.
 - **`src/config/`** — ensambla las instancias de los servicios (sin contenedor DI).

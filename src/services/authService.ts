@@ -1,43 +1,11 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 import type { AuthPort, AuthResult, AuthUser, SignUpResult } from '@/core/ports/AuthPort';
+import { translateAuthError } from '@/services/authErrors';
 import type { Database } from '@/types/database';
-
-type SupabaseAuthError = { message: string; code?: string } | null;
 
 function toUser(user: { id: string; email?: string | null } | null): AuthUser | null {
   return user ? { id: user.id, email: user.email ?? null } : null;
-}
-
-/** Traduce los errores de Supabase Auth a mensajes en español para la UI. */
-function translateError(error: SupabaseAuthError): string | null {
-  if (!error) return null;
-
-  const message = error.message.toLowerCase();
-
-  if (message.includes('invalid login credentials')) {
-    return 'Correo o contraseña incorrectos.';
-  }
-  if (message.includes('user already registered') || message.includes('already been registered')) {
-    return 'Ese correo ya tiene una cuenta. Inicia sesión.';
-  }
-  if (message.includes('password should be at least')) {
-    return 'La contraseña debe tener al menos 6 caracteres.';
-  }
-  if (message.includes('email not confirmed')) {
-    return 'Confirma tu correo antes de entrar.';
-  }
-  if (message.includes('unable to validate email') || message.includes('invalid email')) {
-    return 'Escribe un correo válido.';
-  }
-  if (message.includes('rate limit') || message.includes('too many requests')) {
-    return 'Demasiados intentos seguidos. Espera un momento.';
-  }
-  if (message.includes('network') || message.includes('fetch')) {
-    return 'Sin conexión. Revisa tu internet e inténtalo de nuevo.';
-  }
-
-  return error.message;
 }
 
 export function createSupabaseAuthService(client: SupabaseClient<Database>): AuthPort {
@@ -48,7 +16,7 @@ export function createSupabaseAuthService(client: SupabaseClient<Database>): Aut
         password,
       });
 
-      return { user: toUser(data.user), error: translateError(error) };
+      return { user: toUser(data.user), error: translateAuthError(error) };
     },
 
     async signUp(email, password): Promise<SignUpResult> {
@@ -60,7 +28,7 @@ export function createSupabaseAuthService(client: SupabaseClient<Database>): Aut
       if (error) {
         return {
           user: null,
-          error: translateError(error),
+          error: translateAuthError(error),
           requiresEmailConfirmation: false,
         };
       }
@@ -76,7 +44,7 @@ export function createSupabaseAuthService(client: SupabaseClient<Database>): Aut
 
     async signOut() {
       const { error } = await client.auth.signOut();
-      return { error: translateError(error) };
+      return { error: translateAuthError(error) };
     },
 
     async getSession(): Promise<AuthUser | null> {
