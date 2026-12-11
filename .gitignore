@@ -31,6 +31,7 @@ yarn-error.*
 *.pem
 
 # local env files
+.env
 .env*.local
 
 # typescript
@@ -41,3 +42,9 @@ example
 # generated native folders
 /ios
 /android
+
+# documentos internos del proyecto (no se versionan)
+/PLAN.md
+/memory.md
+/security.md
+/cinnamony_sistema_de_dise_o.md
