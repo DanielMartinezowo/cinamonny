@@ -32,7 +32,13 @@ export function createSupabaseAuthService(client: SupabaseClient<Database>): Aut
           requiresEmailConfirmation: false,
         };
       }
-
+      if (data.user?.identities && data.user.identities.length === 0) {
+        return {
+          user: null,
+          error: 'Ese correo ya tiene una cuenta. Inicia sesión.',
+          requiresEmailConfirmation: false,
+        };
+      }
       // Con la confirmación de email activa, Supabase crea el usuario pero no
       // abre sesión: la app muestra el modal "revisa tu correo".
       if (!data.session) {
