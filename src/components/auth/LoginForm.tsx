@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
-import { Controller, useForm, useWatch } from 'react-hook-form';
+import { Controller, useForm } from 'react-hook-form';
 import { Text, View } from 'react-native';
 import { z } from 'zod';
 
@@ -10,9 +10,14 @@ import { Input } from '@/components/Input';
 import { InputPassword } from '@/components/InputPassword';
 import { useAuth } from '@/hooks/AuthProvider';
 
+/**
+ * En login no se valida el formato ni la fuerza: solo se exige que los campos
+ * tengan contenido para habilitar el botón. El único error visible es el de
+ * credenciales que devuelve Supabase tras enviar el formulario.
+ */
 const loginSchema = z.object({
-  email: z.email({ error: 'Escribe un correo válido.' }),
-  password: z.string().min(6, 'La contraseña debe tener al menos 6 caracteres.'),
+  email: z.string().trim().min(1, 'Escribe tu correo.'),
+  password: z.string().min(1, 'Escribe tu contraseña.'),
 });
 
 type LoginFormValues = z.infer<typeof loginSchema>;
@@ -30,18 +35,12 @@ export function LoginForm({ onGoToCreateAccount }: LoginFormProps) {
   const {
     control,
     handleSubmit,
-    formState: { errors, isValid },
+    formState: { isValid },
   } = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
     mode: 'onChange',
     defaultValues: { email: '', password: '' },
   });
-
-  const email = useWatch({ control, name: 'email' });
-  const password = useWatch({ control, name: 'password' });
-
-  const emailStatus = errors.email ? 'invalid' : email.length > 0 ? 'valid' : 'default';
-  const passwordStatus = errors.password ? 'invalid' : password.length > 0 ? 'valid' : 'default';
 
   const onSubmit = handleSubmit(async ({ email: submittedEmail, password: submittedPassword }) => {
     setSubmitError(null);
@@ -79,8 +78,6 @@ export function LoginForm({ onGoToCreateAccount }: LoginFormProps) {
               value={value}
               onChangeText={onChange}
               onBlur={onBlur}
-              error={errors.email?.message}
-              status={emailStatus}
               placeholder="tu@correo.com"
               keyboardType="email-address"
               autoCapitalize="none"
@@ -101,8 +98,6 @@ export function LoginForm({ onGoToCreateAccount }: LoginFormProps) {
               value={value}
               onChangeText={onChange}
               onBlur={onBlur}
-              error={errors.password?.message}
-              status={passwordStatus}
               placeholder="Tu contraseña"
               autoCapitalize="none"
               autoComplete="current-password"

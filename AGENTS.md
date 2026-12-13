@@ -22,7 +22,7 @@ No agregues tablas, pantallas ni features que no estén en el alcance sin pedirl
 - **Fechas:** `dayjs` (no se usa `date-fns`).
 - **Fecha del movimiento:** se registra con la fecha de hoy; el picker de fecha queda para la Etapa 2.
 - **Confirmación de email:** **activada** en Supabase (Auth → Providers → Email). `signUp` no devuelve sesión: la app muestra un modal "revisa tu correo" y el usuario inicia sesión después de confirmar. (Antes estaba desactivada para probar el registro directo; se cambió al implementar el flujo de confirmación.)
-- **Contraseñas:** al registrarse, mínimo 8 caracteres con mayúscula, número y símbolo (zod). El login no re-valida la complejidad (solo el mínimo de Supabase).
+- **Contraseñas:** al registrarse, mínimo 8 caracteres con mayúscula, número y símbolo (zod). El login no valida nada por campo (ni formato ni longitud): el botón se habilita con contenido y el error aparece solo si las credenciales son incorrectas.
 - **Protección de rutas:** `Stack.Protected` con `guard`; al fallar, el router abre la primera pantalla disponible (`login`). No se usa `redirectTo` porque las rutas tipadas todavía exigen un href (`/login`), que la documentación marca como deprecado.
 - **Estado de sesión:** `AuthProvider` con `onAuthStateChange` y un `isLoading` inicial; mientras carga se muestra splash/loading para evitar el flash de login.
 - **Sistema de diseño:** Cinnamony (`cinnamony_sistema_de_dise_o.md`), tokenizado en `tailwind.config.js`.
@@ -75,7 +75,7 @@ Reglas para no convertir los componentes en navajas suizas:
 5. **Todo sale de los tokens Cinnamony** (`tailwind.config.js`); nada de colores sueltos salvo casos justificados.
 6. **Iconos:** `Icon` (`src/components/Icon.tsx`) es la primitiva única. Las pantallas usan claves semánticas (`food`, `transport`, `eye`, `plus`…), nunca nombres de librería ni `react-native-svg`. Los paths viven en `src/components/icons/paths.ts` (adaptados de Lucide, ISC); cambiar de set o de estilo se hace **solo** ahí. Un icono decorativo no lleva `accessibilityLabel`; si comunica algo, se le pasa.
 7. **Contraseñas:** `InputPassword` (`src/components/InputPassword.tsx`) compone `Input` con el botón **Ver/Ocultar** (`eye`/`eye-off`, `Button variant="icon"`). Los formularios de auth usan `InputPassword` para contraseñas y `Input` para el resto; no se replica el toggle ni el borde del campo.
-8. **Validación en vivo:** los formularios usan `mode: 'onChange'`; `Input` acepta `status` (`default` | `valid` | `invalid`) y `hint`, y el botón de envío queda `disabled` hasta que `formState.isValid` sea `true`.
+8. **Validación en vivo:** los formularios usan `mode: 'onChange'`; `Input` acepta `status` (`default` | `valid` | `invalid`) y `hint`, y el botón de envío queda `disabled` hasta que `formState.isValid` sea `true`. **Excepción: login.** Ahí no se muestran errores por campo ni se valida el formato: solo se exige contenido para habilitar el botón, y el único error visible es el de credenciales que devuelve Supabase al enviar.
 9. **Teclado:** toda pantalla con formularios usa `KeyboardAvoidingView` con `behavior="padding"` en **ambas** plataformas (Android edge-to-edge ya no redimensiona la ventana) + `ScrollView` con `flex-1` y `keyboardShouldPersistTaps`; el campo enfocado nunca debe quedar tapado.
 10. **Accesibilidad:** `accessibilityRole`, `accessibilityLabel` y estados seleccionados en controles interactivos.
 11. **Textos en español** y tono Cinnamony (cercano, optimista, sin jerga bancaria).
