@@ -36,7 +36,7 @@ export function LoginScreen() {
             <View className="absolute -right-12 -top-6 h-40 w-40 rounded-full bg-sky-cloud dark:bg-surface-container-dk" />
             <View className="absolute -left-16 top-40 h-28 w-28 rounded-full bg-blush-pink/60 dark:bg-secondary-container-dk/30" />
 
-            <View className="mb-6 gap-1">
+            <View className="gap-1 pb-6">
               <Text className="font-boogaloo text-display text-primary dark:text-primary-dk">
                 Finanzas
               </Text>
@@ -56,7 +56,7 @@ export function LoginScreen() {
               }
             />
 
-            <Text className="mt-6 text-center font-capriola text-label-md text-on-surface-variant dark:text-on-surface-variant-dk">
+            <Text className="pt-6 text-center font-capriola text-label-md text-on-surface-variant dark:text-on-surface-variant-dk">
               Tus datos viajan seguros a Supabase.
             </Text>
           </View>

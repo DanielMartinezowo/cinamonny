@@ -50,7 +50,7 @@ export function ResumenScreen() {
             {formatCurrency(balance)}
           </Text>
 
-          <View className="mt-2 flex-row gap-3">
+          <View className="flex-row gap-3 pt-2">
             <View className="flex-1 rounded-md bg-income-container p-3 dark:bg-income-container/20">
               <Text className="font-capriola text-label-sm text-on-income-container dark:text-income-container">
                 Ingresos

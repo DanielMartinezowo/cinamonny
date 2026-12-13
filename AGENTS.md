@@ -72,7 +72,7 @@ Reglas para no convertir los componentes en navajas suizas:
 2. **Solo las pantallas son de pantalla completa.** `src/screens/` orquesta el layout y los datos; `src/components/` no conoce rutas ni navegación.
 3. **Rutas delgadas.** `src/app/` solo importa y renderiza la pantalla.
 4. **Primitivas únicas:** `Input` es el único campo de texto (con `rightAccessory` como slot para lo que va dentro del borde), `Button` el único botón y `Card` la única tarjeta. Las variantes se componen encima (`InputPassword`); no se duplican estilos de input/botón en las pantallas.
-5. **Todo sale de los tokens Cinnamony** (`tailwind.config.js`); nada de colores sueltos salvo casos justificados.
+5. **Todo sale de los tokens Cinnamony** (`tailwind.config.js`); nada de colores sueltos salvo casos justificados. **Sin `margin`:** el espaciado se resuelve con `padding` en el contenedor o `gap` en el layout (`p-*`, `pt-*`, `gap-*`). No se usan `m-*`, `mx-auto`, `space-x/y-*` ni estilos con `margin`.
 6. **Iconos:** `Icon` (`src/components/Icon.tsx`) es la primitiva única. Las pantallas usan claves semánticas (`food`, `transport`, `eye`, `plus`…), nunca nombres de librería ni `react-native-svg`. Los paths viven en `src/components/icons/paths.ts` (adaptados de Lucide, ISC); cambiar de set o de estilo se hace **solo** ahí. Un icono decorativo no lleva `accessibilityLabel`; si comunica algo, se le pasa.
 7. **Contraseñas:** `InputPassword` (`src/components/InputPassword.tsx`) compone `Input` con el botón **Ver/Ocultar** (`eye`/`eye-off`, `Button variant="icon"`). Los formularios de auth usan `InputPassword` para contraseñas y `Input` para el resto; no se replica el toggle ni el borde del campo.
 8. **Validación en vivo:** los formularios usan `mode: 'onChange'`; `Input` acepta `status` (`default` | `valid` | `invalid`) y `hint`, y el botón de envío queda `disabled` hasta que `formState.isValid` sea `true`. **Excepción: login.** Ahí no se muestran errores por campo ni se valida el formato: solo se exige contenido para habilitar el botón, y el único error visible es el de credenciales que devuelve Supabase al enviar.
@@ -160,7 +160,7 @@ Variables de entorno: usa **`.env.example`** como plantilla y crea `.env.local` 
 
 - Montos: `amount` siempre positivo; para mostrar el signo usa `type === 'expense' ? -amount : amount`. Al sumar, redondea a 2 decimales para evitar errores de coma flotante.
 - Fechas: `dayjs` para formatear/mostrar; `transaction_date` se envía como `YYYY-MM-DD`.
-- Estilos: NativeWind (`className`). Evita `StyleSheet` salvo casos que Tailwind no cubra.
+- Estilos: NativeWind (`className`). Evita `StyleSheet` salvo casos que Tailwind no cubra. El espaciado se hace con `padding`/`gap`, nunca con `margin`.
 - Datos remotos: TanStack Query; invalida las queries del mes después de crear/editar un movimiento.
 - Formularios: zod schema + `zodResolver`, con mensajes en español.
 - Iconos: claves semánticas (`food`, `transport`, `tag`…) en `categories.icon`; se renderizan con `<Icon name={...} />`. No se guardan nombres de fuente ni de librería.

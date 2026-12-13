@@ -24,7 +24,6 @@ export function InputPassword(props: InputPasswordProps) {
           variant="icon"
           label={isHidden ? 'Mostrar contraseña' : 'Ocultar contraseña'}
           onPress={() => setIsHidden((hidden) => !hidden)}
-          className="ml-1"
         >
           <Icon name={isHidden ? 'eye' : 'eye-off'} color={palette.primary} />
         </Button>
