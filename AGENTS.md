@@ -161,7 +161,10 @@ Variables de entorno: usa **`.env.example`** como plantilla y crea `.env.local` 
 - Montos: `amount` siempre positivo; para mostrar el signo usa `type === 'expense' ? -amount : amount`. Al sumar, redondea a 2 decimales para evitar errores de coma flotante.
 - Fechas: `dayjs` para formatear/mostrar; `transaction_date` se envía como `YYYY-MM-DD`.
 - Estilos: NativeWind (`className`). Evita `StyleSheet` salvo casos que Tailwind no cubra. El espaciado se hace con `padding`/`gap`, nunca con `margin`.
-- Datos remotos: TanStack Query; invalida las queries del mes después de crear/editar un movimiento.
+- Datos remotos: TanStack Query. `queryKey` centralizadas en `src/lib/queryKeys.ts`: `['transactions', userId, year, month]` para lista + resumen y `['categories', userId]` sin mes. El `userId` va en la key para aislar la caché entre cuentas (RLS ya aísla los datos en el servidor). Después de crear o borrar, invalida por prefijo `['transactions', userId]`.
+- Resumen mensual: se calcula **en cliente** con `summarize()` (`src/lib/summary.ts`) sobre las filas de la misma query de la lista; sin RPC ni vistas en la Etapa 1. El mes se filtra en la query con un rango de `dayjs` sobre `transaction_date`, no en JavaScript.
+- Puertos: `TransactionRepository` y `CategoryRepository` no reciben `userId`; RLS filtra por la sesión activa.
+- Pruebas: solo **Jest** (`jest-expo`) para funciones puras (`npm test`); **nunca** se testean componentes.
 - Formularios: zod schema + `zodResolver`, con mensajes en español.
 - Iconos: claves semánticas (`food`, `transport`, `tag`…) en `categories.icon`; se renderizan con `<Icon name={...} />`. No se guardan nombres de fuente ni de librería.
 - Textos de UI en español.
