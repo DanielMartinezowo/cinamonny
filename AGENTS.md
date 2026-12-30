@@ -92,7 +92,8 @@ Reglas para no convertir los componentes en navajas suizas:
 | react-hook-form + zod + `@hookform/resolvers` | Formularios y validación |
 | dayjs | Fechas (locale `es`) |
 | `@expo-google-fonts/boogaloo`, `capriola`, `space-mono` + `expo-font` | Tipografía de Cinnamony |
-| `@expo/vector-icons` | Iconos (Ionicons) |
+| Capa `Icon` propia sobre `react-native-svg` (paths de Lucide, ISC) | Iconos con claves semánticas; `@expo/vector-icons` queda instalado por Expo pero no se usa |
+| `jest-expo` + `jest` | Pruebas unitarias **solo de funciones puras** (nunca componentes) |
 | `react-native-gifted-charts` | Gráficas (iteración 2) |
 
 ## Estructura
@@ -129,6 +130,7 @@ npx expo start --ios         # simulador iOS
 npx expo start --android     # emulador Android
 npx expo lint                # lint
 npx tsc --noEmit             # typecheck
+npm test                     # pruebas unitarias (Jest, solo funciones puras)
 npx expo-doctor              # diagnóstico de dependencias / configuración
 npx expo install --fix       # alinear versiones incompatibles
 ```
